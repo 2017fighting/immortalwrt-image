@@ -16,7 +16,7 @@
 
 ```sh
 # 本机（escrow 解开之后）
-. ~/.config/router-backup/env          # R2_ROUTER_* / ROUTER_BACKUP_PASSPHRASE
+. ~/.config/router-backup/env          # R2_ROUTER_* / ROUTER_BACKUP_PASSPHRASE / SLACK_ROUTER_WEBHOOK_URL
 export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare \
   RCLONE_CONFIG_R2_ACCESS_KEY_ID="$R2_ROUTER_ACCESS_KEY_ID" \
   RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$R2_ROUTER_SECRET_ACCESS_KEY" \
@@ -111,4 +111,4 @@ tar tzf config.tar.gz | grep -E 'etc/config/(network|dhcp|firewall)$'
 | 跨桶/桶级探测 403 | 正常：令牌只对本桶有 Object Read & Write | 无需处理 |
 | `bucket not found` | `backup.conf` 里桶名被改 | `R2_BUCKET=router-backup` |
 | 日志里再也没有 `SKIP` | `/etc` 天天在变（某个包写日志进 `/etc`） | 无害，只是每天多传 700KB；要省流量就把那个路径挪到 `/tmp` |
-| 手机没收到过任何失败告警 | ntfy token 错 / ntfy 不在 LAN 内可达 | `router-backup test-alert` 手测；日志里有 `WARN ntfy 推送失败`（带 HTTP 状态码：401 = token，000 = 连不上） |
+| 手机没收到过任何失败告警 | Slack webhook URL 错 / 被吊销，或路由器自身出站不通 | `router-backup test-alert` 手测；日志里有 `WARN Slack 推送失败`（带 HTTP 状态码：404 = URL 被吊销，000 = 连不上，常见于数据面坏的时候） |

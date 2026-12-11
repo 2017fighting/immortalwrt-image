@@ -58,3 +58,7 @@ _Avoid_: 转发层（那指 nft/ip rule 手写的转面，与数据面是两种�
 **门**:
 镜像里预先打开的内核能力开关（如 `CONFIG_KERNEL_DEBUG_INFO_BTF`、`CONFIG_KERNEL_FUNCTION_TRACER`）。门的现役使用者是 honk（ADR-0004）——BTF 是启动硬前提（ADR-0002），ftrace 是 UDP 接收追踪回退的挂接点（ADR-0007）。开它不改变未跑引擎时的任何运行时行为。
 _Avoid_: 预留、预置（"预置"在本文里专指 feed 公钥与注册）
+
+**Notification Webhook**:
+路由器备份失败时，消息离开设备的路径：**sender**（路由器）向一个由第三方服务签发的 URL 发一条 POST，之后的一切——传输、手机端、历史——都归那个服务（现役是 Slack 的 incoming webhook，ADR-0010）。URL 就是全部凭据，一个 **sender** 一个 URL，所以这里没有账号、topic、订阅者，也没有任何东西被本配方托管或发布。它取代了自建的推送服务器（bark、ntfy），理由是**哪一端需要连通**：服务器要接收端回连到本家，而漫游中的手机正是连不回来的那一端；webhook 只要发送端能出站，那本来就是每天上传在走的同一条路。
+_Avoid_: "push server"（那是退役的形状，也是让人想把它要回来的词）；topic、publisher token（URL 没有这些，分开靠 URL 本身）；"推送"（它描述的是服务器把消息送到手机，而 webhook 是把消息交给别人代送）

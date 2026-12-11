@@ -110,19 +110,21 @@ sysupgrade /tmp/immortalwrt-x86-64-generic-squashfs-combined-efi.img.gz
 `/etc/router-backup/backup.sh`：`sysupgrade -b` 打包 `/etc`（约 740KB / 155 个
 文件）+ 一份 `apk list -I` 清单 → AES-256 加密 → 传到 R2 的私有桶
 `router-backup`，回读校验后才算成功；配置没变的日子只记一行 `SKIP`。失败推
-ntfy（自建），成功不打扰。保留：`daily/` 14 天 + `monthly/` 6 个月各一份。
+Slack（incoming webhook），成功不打扰。保留：`daily/` 14 天 + `monthly/` 6 个月各一份。
 
-取舍、实测数字与踩到的坑见 [ADR-0006](docs/adr/0006-router-backup.md)；恢复与
-演练步骤见 [docs/restore-router.md](docs/restore-router.md)。
+取舍、实测数字与踩到的坑见 [ADR-0006](docs/adr/0006-router-backup.md)，告警通道的
+选择与验证见 [ADR-0010](docs/adr/0010-slack-webhook-alerts.md)；恢复与演练步骤见
+[docs/restore-router.md](docs/restore-router.md)。
 
 ```sh
 router-backup run          # 手动备份一次（刷机/大改前跑它）
 router-backup status       # 最近一次结果 + 远端最近的对象
-router-backup test-alert   # 只发一条 ntfy，验证告警通道
+router-backup test-alert   # 只发一条 Slack 消息，验证告警通道
 ```
 
 密钥不在仓库里：设备侧 `/etc/router-backup/secrets.conf`（0600，模板
-`secrets.conf.example`），escrow 在 chezmoi 的 `~/.config/router-backup/env`
+`secrets.conf.example`；R2 凭据、加密口令、Slack webhook URL 都在这一份里），escrow 在
+chezmoi 的 `~/.config/router-backup/env`
 （age）+ 密码管理器。**口令丢了备份就是废纸，两处都要留。**
 
 ## punchd（路由器侧的 punch agent）
